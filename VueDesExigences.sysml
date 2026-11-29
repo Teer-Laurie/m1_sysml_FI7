@@ -27,6 +27,12 @@ package ExigencesRAL {
                 requirement <'EF-30'> signalementRobotInjoignable {
                     doc /* L'application doit informer l'utilisateur lorsque le robot est injoignable. */
                 }
+                requirement <'EF-33'> compteUtilisateur {
+                    doc /* L'utilisateur doit pouvoir créer un compte et s'authentifier dans l'application. */
+                }
+                requirement <'EF-34'> reportSession {
+                    doc /* Le système doit reporter une session programmée lorsque le robot est indisponible et notifier l'utilisateur. */
+                }
             }
 
             requirement navigation {
@@ -73,7 +79,7 @@ package ExigencesRAL {
             requirement energie {
                 doc /* Énergie */
                 requirement <'EF-16'> retourStation {
-                    doc /* Le robot doit retourner à sa station lorsque la batterie est faible ou la session terminée. */
+                    doc /* Le robot doit retourner à sa station lorsque la batterie est faible, que son réservoir à déchets est plein ou que la session est terminée. */
                 }
                 requirement <'EF-17'> repriseNettoyage {
                     doc /* Le robot doit reprendre une session interrompue après recharge. */

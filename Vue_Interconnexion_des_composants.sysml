@@ -75,6 +75,7 @@ package RAL_VueInterconnexion {
 
     private import Parts::*;
     private import Logique::*;
+    private import ExigencesRAL::*;
 
     part systeme : SystemeRAL {
 
@@ -96,22 +97,38 @@ package RAL_VueInterconnexion {
                 connect uniteWifi to antenne;
             }
 
-            part capteursObstacles : CapteursObstacles;
-            part capteurSurface : CapteurSurface;
-            part capteurSalete : CapteurSalete;
-            part capteurBrosse : CapteurBrosse;
-            part capteurFiltre : CapteurFiltre;
+            part capteursObstacles : CapteursObstacles {
+                satisfy specificationsRAL::fonctionnel::navigation::detectionObstacles;
+            }
+            part capteurSurface : CapteurSurface {
+                satisfy specificationsRAL::fonctionnel::nettoyage::detectionSurface;
+            }
+            part capteurSalete : CapteurSalete {
+                satisfy specificationsRAL::fonctionnel::nettoyage::detectionSalete;
+            }
+            part capteurBrosse : CapteurBrosse {
+                satisfy specificationsRAL::fonctionnel::maintenance::detectionEncrassement;
+            }
+            part capteurFiltre : CapteurFiltre {
+                satisfy specificationsRAL::fonctionnel::maintenance::detectionEncrassement;
+            }
             part moteurs : MoteurDeplacement[2];
             part aspirateur : Aspirateur;
             part brosse : BrossePrincipale;
             part filtre : Filtre;
             part lavage : UniteLavage;
-            part reservoir : ReservoirDechets;
-            part compacteur : Compacteur;
+            part reservoir : ReservoirDechets {
+                satisfy specificationsRAL::performances::capaciteReservoir;
+                satisfy specificationsRAL::ergonomie::accesReservoir;
+            }
+            part compacteur : Compacteur {
+                satisfy specificationsRAL::fonctionnel::dechets::compactage;
+            }
 
             part batterie : Batterie {
                 in port charge;
                 out port basseTension;
+                satisfy specificationsRAL::performances::autonomie;
             }
 
             in port portCharge : PortCharge;
@@ -158,13 +175,20 @@ package RAL_VueInterconnexion {
             part uniteAlimentationElectrique : UniteAlimentationElectrique {
                 in port hauteTension;
                 out port basseTension;
+                satisfy specificationsRAL::normes::compatibiliteReseau;
             }
 
             part evacuation : SystemeEvacuation;
             part sachets : MagasinSachets;
-            part capteurSachet : CapteurSachet;
-            part reservoirEau : ReservoirEau;
-            part reservoirProduit : ReservoirProduit;
+            part capteurSachet : CapteurSachet {
+                satisfy specificationsRAL::fonctionnel::dechets::detectionPresenceSachet;
+            }
+            part reservoirEau : ReservoirEau {
+                satisfy specificationsRAL::fonctionnel::dechets::gestionReservoirsLiquides;
+            }
+            part reservoirProduit : ReservoirProduit {
+                satisfy specificationsRAL::fonctionnel::dechets::gestionReservoirsLiquides;
+            }
             part capteursLiquides : CapteursNiveauLiquides;
 
             in port hauteTension;
@@ -202,26 +226,89 @@ package RAL_VueInterconnexion {
 
         /* ================= ARCHITECTURE LOGIQUE ================= */
         part logique : ArchitectureLogique {
-            part interfaceApplication : InterfaceApplication;
-            part gestionnaireCommunication : GestionnaireCommunication;
-            part moduleAppairage : ModuleAppairage;
-            part moduleProgrammation : ModuleProgrammation;
-            part modulePilotageNettoyage : ModulePilotageNettoyage;
-            part moduleCartographie : ModuleCartographie;
-            part moduleNavigation : ModuleNavigation;
-            part moduleAnalyseSurface : ModuleAnalyseSurface;
-            part moduleAdaptationNettoyage : ModuleAdaptationNettoyage;
-            part moduleAspiration : ModuleAspiration;
-            part moduleLavage : ModuleLavage;
-            part moduleGestionEnergie : ModuleGestionEnergie;
-            part moduleRecharge : ModuleRecharge;
-            part moduleCompactage : ModuleCompactage;
-            part moduleTransfertStockage : ModuleTransfertStockage;
-            part moduleReservoirsLiquides : ModuleReservoirsLiquides;
-            part moduleSurveillanceNiveaux : ModuleSurveillanceNiveaux;
-            part moduleAcquisitionEtat : ModuleAcquisitionEtat;
-            part moduleDiagnostic : ModuleDiagnostic;
-            part moduleGuideEntretien : ModuleGuideEntretien;
+
+            part interfaceApplication : InterfaceApplication {
+                satisfy specificationsRAL::fonctionnel::commande::selectionZones;
+                satisfy specificationsRAL::fonctionnel::navigation::consultationCarte;
+                satisfy specificationsRAL::fonctionnel::commande::signalementRobotInjoignable;
+                satisfy specificationsRAL::ergonomie::faciliteApplication;
+            }
+            part gestionnaireCommunication : GestionnaireCommunication {
+                satisfy specificationsRAL::fonctionnel::commande::connexionWifi;
+                satisfy specificationsRAL::performances::delaiAlerte;
+            }
+            part moduleAppairage : ModuleAppairage {
+                satisfy specificationsRAL::fonctionnel::commande::appairage;
+                satisfy specificationsRAL::fonctionnel::commande::compteUtilisateur;
+            }
+            part moduleProgrammation : ModuleProgrammation {
+                satisfy specificationsRAL::fonctionnel::commande::programmation;
+                satisfy specificationsRAL::fonctionnel::commande::reportSession;
+            }
+            part modulePilotageNettoyage : ModulePilotageNettoyage {
+                satisfy specificationsRAL::fonctionnel::commande::lancerArreter;
+                satisfy specificationsRAL::fonctionnel::nettoyage::nettoyageAutonome;
+                satisfy specificationsRAL::fonctionnel::energie::repriseNettoyage;
+            }
+            part moduleCartographie : ModuleCartographie {
+                satisfy specificationsRAL::fonctionnel::navigation::cartographieAutomatique;
+                satisfy specificationsRAL::fonctionnel::navigation::miseAJourCarte;
+            }
+            part moduleNavigation : ModuleNavigation {
+                satisfy specificationsRAL::fonctionnel::navigation::detectionObstacles;
+                satisfy specificationsRAL::fonctionnel::navigation::adaptationParcours;
+                satisfy specificationsRAL::performances::compatibiliteSurfaces;
+            }
+            part moduleAnalyseSurface : ModuleAnalyseSurface {
+                satisfy specificationsRAL::fonctionnel::nettoyage::detectionSurface;
+                satisfy specificationsRAL::fonctionnel::nettoyage::detectionSalete;
+                satisfy specificationsRAL::performances::fiabiliteSurface;
+            }
+            part moduleAdaptationNettoyage : ModuleAdaptationNettoyage {
+                satisfy specificationsRAL::fonctionnel::nettoyage::adaptationSurface;
+                satisfy specificationsRAL::fonctionnel::nettoyage::ajustementAspiration;
+                satisfy specificationsRAL::environnement::consommationRaisonnee;
+            }
+            part moduleAspiration : ModuleAspiration {
+                satisfy specificationsRAL::fonctionnel::nettoyage::nettoyageHumide;
+            }
+            part moduleLavage : ModuleLavage {
+                satisfy specificationsRAL::fonctionnel::nettoyage::nettoyageHumide;
+            }
+            part moduleGestionEnergie : ModuleGestionEnergie {
+                satisfy specificationsRAL::fonctionnel::energie::retourStation;
+                satisfy specificationsRAL::performances::seuilRetour;
+            }
+            part moduleRecharge : ModuleRecharge {
+                satisfy specificationsRAL::fonctionnel::energie::rechargeAutomatique;
+            }
+            part moduleCompactage : ModuleCompactage {
+                satisfy specificationsRAL::fonctionnel::dechets::compactage;
+                satisfy specificationsRAL::performances::efficaciteCompactage;
+            }
+            part moduleTransfertStockage : ModuleTransfertStockage {
+                satisfy specificationsRAL::fonctionnel::dechets::transfertDechets;
+                satisfy specificationsRAL::fonctionnel::dechets::stockageSachets;
+                satisfy specificationsRAL::fonctionnel::dechets::remplacementSachet;
+            }
+            part moduleReservoirsLiquides : ModuleReservoirsLiquides {
+                satisfy specificationsRAL::fonctionnel::dechets::gestionReservoirsLiquides;
+            }
+            part moduleSurveillanceNiveaux : ModuleSurveillanceNiveaux {
+                satisfy specificationsRAL::fonctionnel::dechets::detectionPresenceSachet;
+                satisfy specificationsRAL::fonctionnel::dechets::notificationSachetPlein;
+                satisfy specificationsRAL::fonctionnel::dechets::surveillanceNiveauxLiquides;
+            }
+            part moduleAcquisitionEtat : ModuleAcquisitionEtat {
+                satisfy specificationsRAL::fonctionnel::maintenance::detectionEncrassement;
+            }
+            part moduleDiagnostic : ModuleDiagnostic {
+                satisfy specificationsRAL::fonctionnel::maintenance::notificationEntretien;
+                satisfy specificationsRAL::fonctionnel::maintenance::verificationApresIntervention;
+            }
+            part moduleGuideEntretien : ModuleGuideEntretien {
+                satisfy specificationsRAL::fonctionnel::maintenance::guideEntretien;
+            }
             part baseDeDonnees : BaseDeDonnees;
         }
 
